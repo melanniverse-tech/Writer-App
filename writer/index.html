@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Writer App — StoryForge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Lora:wght@400;600&family=Playfair+Display:wght@700&family=Open+Sans:wght@400;600&family=Crimson+Text:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Writer App — StoryForge</h1>
+    <div class="controls">
+      <input id="title" placeholder="Untitled" aria-label="Document title">
+      <select id="fontSelector" title="Editor font">
+        <option value="system">System Font</option>
+        <option value="merriweather">Merriweather</option>
+        <option value="lora">Lora</option>
+        <option value="open-sans">Open Sans</option>
+        <option value="crimson">Crimson Text</option>
+      </select>
+      <button id="newBtn">New</button>
+      <button id="saveBtn">Save</button>
+      <select id="exportFormat" title="Export format">
+        <option value="txt">.txt</option>
+        <option value="md">.md (with frontmatter)</option>
+      </select>
+      <select id="exportFrontmatterMode" title="Frontmatter mode">
+        <option value="replace" selected>Replace frontmatter</option>
+        <option value="merge">Merge with existing</option>
+      </select>
+      <button id="exportBtn">Export</button>
+      <label class="mode-toggle"><input id="uiModeToggle" type="checkbox"> Light mode</label>
+      <label class="import-label">
+        Import Files
+        <input id="importFile" type="file" accept=".txt,.md,text/markdown,text/plain" multiple hidden>
+      </label>
+      <div class="autosave-settings">
+        <label><input type="checkbox" id="autosaveToggle" checked> Autosave</label>
+        <select id="autosaveInterval"><option value="3000">3s</option><option value="6000" selected>6s</option><option value="15000">15s</option><option value="0">Off</option></select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside class="projectTree">
+      <div class="tree-controls">
+        <button id="newFolderBtn">New Book</button>
+      <button id="newDocBtn">New Page</button>
+      </div>
+      <div id="treeRoot"></div>
+      <div id="searchResults" class="search-results"></div>
+    </aside>
+
+    <section class="editor-area">
+      <div class="meta">
+        <div id="wordCount">Words: 0</div>
+        <div id="status">Idle</div>
+      </div>
+      <div class="chapter-controls">
+        <div class="library-search">
+          <input id="librarySearch" type="text" placeholder="Search library...">
+        </div>
+      </div>
+      <textarea id="editor" placeholder="Start writing..." spellcheck="true"></textarea>
+    </section>
+
+    <!-- Create Book Modal -->
+    <div id="createBookModal" class="modal" aria-hidden="true">
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <h2 id="modalTitle">Create New Book</h2>
+        <form id="createBookForm">
+          <label>Book title
+            <input id="modalBookTitle" type="text" required placeholder="My Book">
+          </label>
+          <label>Cover title
+            <input id="modalCoverTitle" type="text" placeholder="Cover title (optional)">
+          </label>
+          <label>Cover color
+            <input id="modalCoverColor" type="color" value="#2b6cb0">
+          </label>
+          <label><input id="modalShowCover" type="checkbox"> Show cover on export</label>
+          <div class="modal-actions">
+            <button type="button" id="modalCancel">Cancel</button>
+            <button type="submit" id="modalCreate">Create Book</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside class="backups">
+      <h2>Backups</h2>
+      <ul id="backupsList"></ul>
+    </aside>
+
+    <aside class="storage-mgr">
+      <h2>Storage</h2>
+      <div id="storageStats"></div>
+      <div class="imported-files-panel">
+        <h3>Imported files</h3>
+        <ul id="importedFilesList" class="imported-files-list"></ul>
+      </div>
+      <button id="exportStateBtn">Export State</button>
+      <label class="import-label">
+        Import State
+        <input id="importStateFile" type="file" accept=".json" hidden>
+      </label>
+      <button id="clearStorageBtn">Clear All</button>
+
+      <div class="book-settings">
+        <h2>Book Cover</h2>
+        <label>Cover title
+          <input id="coverTitle" placeholder="Cover title" type="text">
+        </label>
+        <label>Cover subtitle
+          <input id="coverSubtitle" placeholder="Cover subtitle" type="text">
+        </label>
+        <label>Cover image URL
+          <input id="coverImageUrl" placeholder="https://..." type="text">
+        </label>
+        <div class="cover-gallery-section">
+          <div class="cover-gallery-label">Cover gallery</div>
+          <div id="coverGallery" class="cover-gallery"></div>
+          <button id="coverGalleryReset" type="button" class="small-button">Clear image</button>
+        </div>
+        <div class="field-row">
+          <label>Color
+            <input id="coverColor" type="color" value="#2b6cb0">
+          </label>
+          <label>Style
+            <select id="coverStyle">
+              <option value="modern">Modern</option>
+              <option value="classic">Classic</option>
+              <option value="minimal">Minimal</option>
+              <option value="bold">Bold</option>
+            </select>
+          </label>
+        </div>
+        <label class="checkbox-label"><input id="themeToggle" type="checkbox"> Theme from cover</label>
+        <label class="checkbox-label"><input id="showCover" type="checkbox"> Show cover on export</label>
+        <div id="coverPreview" class="cover-preview">Cover preview will appear here.</div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../app/utils.js"></script>
+  <script src="../app/app.js"></script>
+</body>
+</html>

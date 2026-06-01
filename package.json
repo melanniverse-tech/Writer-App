@@ -1,0 +1,16 @@
+{
+  "name": "writer-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "create-folder": "node scripts/create-folder.js",
+    "test": "node app/tests/test_utils.js && node app/tests/test_export.js",
+    "server": "node server/index.js"
+  }
+  ,
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "cors": "^2.8.5"
+  }
+}
